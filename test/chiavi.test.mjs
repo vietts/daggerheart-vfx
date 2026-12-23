@@ -136,3 +136,16 @@ test("la feature di un personaggio non e' ne' carta ne' avversario", () => {
   const d = datiAzione({ _id: "a", name: "X", item: { documentName: "Item", type: "feature", name: "F", parent: pg } });
   assert.equal(d.categoria, null);
 });
+
+test("una carta presa da un compendio tradotto del mondo ha la chiave dell'originale", () => {
+  const TRADOTTA = "Compendium.world.domains-it.Item.df4iRqQzRntrF6Qw";
+  const attesa = `${FONTE}::tOHoeUFjdPw2TGrw`;
+  assert.equal(chiave(datiAzione(azione({}, { _stats: { compendiumSource: TRADOTTA } }))), attesa);
+  assert.equal(chiave(datiAzione(azione({}, { _stats: {}, uuid: TRADOTTA }))), attesa, "anche letta dentro il compendio");
+});
+
+test("un compendio di casa del mondo tiene la sua chiave", () => {
+  for (const fonte of ["Compendium.world.carte-di-casa.Item.abc", "Compendium.world.domains.Item.abc"]) {
+    assert.equal(chiave(datiAzione(azione({}, { _stats: { compendiumSource: fonte } }))), `${fonte}::tOHoeUFjdPw2TGrw`);
+  }
+});
