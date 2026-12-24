@@ -81,12 +81,22 @@ export function datiAzioneAvversario(attore, feature, azione) {
  * non hanno una fonte. E' piu' fragile per costruzione: se rinomini la carta, perdi
  * l'assegnazione. E' un caso raro e dichiarato, non il caso normale.
  */
+/*
+ * Un mondo puo' avere una copia tradotta dei compendi del system: `world.domains-it` invece di
+ * `daggerheart.domains`, con gli stessi id di carte e azioni. La mappa e' scritta sulle chiavi
+ * del system, quindi una carta presa dalla copia si riporta all'originale; senza, le carte
+ * prese salendo di livello restano mute. Il suffisso e' il codice della lingua: un compendio
+ * di casa con un altro nome resta com'e'.
+ */
+const TRADOTTO = /^Compendium\.world\.([a-z]+)-[a-z]{2}\.Item\./;
+const fonteOriginale = fonte => fonte.replace(TRADOTTO, "Compendium.daggerheart.$1.Item.");
+
 export function chiave({ categoria, fonteAttore, idItem, compendiumSource, nomeCarta, idAzione, nomeAzione }) {
   if (categoria === "avversario") {
     if (!fonteAttore || !idAzione) return null;
     return idItem ? `Actor.${fonteAttore}.Item.${idItem}::${idAzione}` : `Actor.${fonteAttore}::${idAzione}`;
   }
-  if (compendiumSource && idAzione) return `${compendiumSource}::${idAzione}`;
+  if (compendiumSource && idAzione) return `${fonteOriginale(compendiumSource)}::${idAzione}`;
   if (nomeCarta && nomeAzione) return `${nomeCarta}::${nomeAzione}`;
   return null;
 }
